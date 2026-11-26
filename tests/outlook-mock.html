@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Outlook Web 本地 DOM 模拟测试台</title>
+  <link rel="stylesheet" href="../styles.css" />
+  <style>
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: #f3f2f1;
+      color: #201f1e;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #0078d4;
+      color: #fff;
+      font-size: 13px;
+    }
+    .topbar button {
+      margin-left: 8px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      cursor: pointer;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: calc(100vh - 46px);
+    }
+    .mail-list {
+      background: #fff;
+      border-right: 1px solid #edebe9;
+      overflow-y: auto;
+    }
+    [role="option"] {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f3f2f1;
+      cursor: pointer;
+    }
+    [role="option"]:hover {
+      background: #f8f8f8;
+    }
+    .row-sender { font-weight: 600; font-size: 13px; }
+    .row-subject-wrap { display: flex; align-items: center; margin: 3px 0; overflow: hidden; }
+    .row-subject { font-size: 13px; font-weight: 600; color: #323130; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-preview { font-size: 12px; color: #605e5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reading-pane {
+      padding: 18px 24px;
+      overflow-y: auto;
+      background: #faf9f8;
+    }
+    .mail-card {
+      background: #fff;
+      border: 1px solid #edebe9;
+      border-radius: 6px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .native-btn {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: 1px solid #8a8886;
+      background: #fff;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .compose-box {
+      background: #fff;
+      border: 1px solid #c8c6c4;
+      border-radius: 6px;
+      padding: 14px;
+    }
+    div[role="textbox"][contenteditable="true"] {
+      min-height: 160px;
+      padding: 10px;
+      border: 1px solid #e1dfdd;
+      border-radius: 4px;
+      outline: none;
+    }
+    [role="dialog"] {
+      position: fixed;
+      right: 40px;
+      top: 70px;
+      width: 520px;
+      z-index: 1000;
+      background: #fff;
+      border: 1px solid #c8c6c4;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      padding: 16px;
+      display: none;
+    }
+    [role="dialog"].open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong>Outlook 网页版本地交互模拟台（用于验证列表样式、富文本排版与弹出窗兼容）</strong>
+    <div>
+      <button type="button" id="mockInjectBtn">插入回复到当前光标处</button>
+      <button type="button" id="mockToggleDialogBtn">打开/关闭独立弹出写信框</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="mail-list" role="listbox" aria-label="邮件列表">
+      <div role="option" data-convid="conv-001" aria-label="未读 科研处 关于2026年度重点项目结题材料提交的紧急通知">
+        <div class="row-sender"><span title="科研处">科研处</span></div>
+        <div class="row-subject-wrap">
+          <span class="row-subject" title="关于2026年度重点项目结题材料提交的紧急通知">关于2026年度重点项目结题材料提交的紧急通知</span>
+        </div>
+        <div class="row-preview">请各项目负责人于本周五17:00前完成系统填报并提交签字盖章版附件...</div>
+      </div>
+      <div role="option" data-convid="conv-002" aria-label="Cloud Newsletter Weekly Tech Digest">
+        <div class="row-sender"><span title="Cloud Newsletter">Cloud Newsletter</span></div>
+        <div class="row-subject-wrap">
+          <span class="row-subject" title="Weekly Tech Digest #142">Weekly Tech Digest #142</span>
+        </div>
+        <div class="row-preview">Unsubscribe anytime. Here are top cloud stories of this week...</div>
+      </div>
+    </aside>
+
+    <main class="reading-pane" role="main" aria-label="阅读窗格">
+      <div class="mail-card">
+        <div class="toolbar" role="toolbar">
+          <button type="button" class="native-btn" aria-label="回复">回复</button>
+          <button type="button" class="native-btn" aria-label="全部答复">全部答复</button>
+        </div>
+        <h2 role="heading">关于2026年度重点项目结题材料提交的紧急通知</h2>
+        <div role="document" aria-label="邮件正文">
+          <p>各位老师好：</p>
+          <p>请于本周五（11月27日）17:00前将重点项目结题报告及经费决算表上传至科研管理系统，逾期将影响本批次统一审核。</p>
+        </div>
+      </div>
+
+      <section class="compose-box">
+        <div style="font-size:12px;color:#605e5c;margin-bottom:6px;">内嵌回复编辑区（把光标点在下方任意文字中间，再点顶部“插入回复到当前光标处”验证直插光标，下方签名与虚线分隔线受保护）：</div>
+        <div id="inlineEditor" role="textbox" contenteditable="true" aria-label="邮件正文">
+          <div>老师您好，关于本周值班安排，我想确认一下：[请把光标点在这里测试直插]。</div>
+          <div>-----------</div>
+          <div id="Signature">
+            <div>Example University · Office of the Dean</div>
+          </div>
+          <div id="divRplyFwdMsg">
+            <hr />
+            <div><b>发件人:</b> 科研处 &lt;research@example.edu.cn&gt;</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div role="dialog" aria-label="新邮件" id="popoutDialog">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>独立弹出写信浮层</strong>
+      <button type="button" id="mockInjectDialogBtn">向浮层注入测试内容</button>
+    </div>
+    <div role="textbox" contenteditable="true" aria-label="邮件正文" id="dialogEditor">
+      <div>这是我在浮层里先写好的草稿片段。</div>
+      <div id="Signature"><div>-- 浮层签名保留区 --</div></div>
+    </div>
+  </div>
+
+  <script src="../formatter.js"></script>
+  <script>
+    const Formatter = window.OutlookGeminiFormatter;
+    const sampleReply = [
+      '科研处各位老师好：',
+      '',
+      '收到关于重点项目结题材料提交的通知，感谢提醒。',
+      '',
+      '我们团队目前正在整理最后部分的经费决算核对，确保于本周五 15:00 前完成系统填报并提交相关签字附件。',
+      '',
+      '如有需要补充说明的事项，请随时联系。',
+      '',
+      '此致',
+      '敬礼'
+    ].join('\n');
+
+    let lastMockRange = null;
+    document.addEventListener('selectionchange', () => {
+      const sel = window.getSelection();
+      const editor = document.getElementById('inlineEditor');
+      if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        lastMockRange = sel.getRangeAt(0).cloneRange();
+      }
+    });
+
+    document.getElementById('mockInjectBtn').addEventListener('click', () => {
+      const editor = document.getElementById('inlineEditor');
+      const styleOpts = Formatter.detectEditorTypography(editor, {});
+      const html = Formatter.textToOutlookHtml(sampleReply, styleOpts);
+      Formatter.injectHtmlIntoEditor(editor, html, {
+        mode: 'insert-at-caret',
+        savedRange: lastMockRange,
+        styleOpts
+      });
+    });
+
+    document.getElementById('mockToggleDialogBtn').addEventListener('click', () => {
+      document.getElementById('popoutDialog').classList.toggle('open');
+    });
+
+    document.getElementById('mockInjectDialogBtn').addEventListener('click', () => {
+      const editor = document.getElementById('dialogEditor');
+      const styleOpts = Formatter.detectEditorTypography(editor, {});
+      const html = Formatter.textToOutlookHtml('已完成润色：\n\n请审阅更新后的沟通正文。', styleOpts);
+      Formatter.injectHtmlIntoEditor(editor, html, { mode: 'replace-draft', styleOpts });
+    });
+  </script>
+</body>
+</html>

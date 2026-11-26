@@ -1,0 +1,613 @@
+/* =========================================================
+   Outlook Gemini 邮件助手 - 页面注入样式（全局隔离前缀 .oga-）
+   ========================================================= */
+
+/* 1. 邮件列表多色分类标签组（紧急重要=红 / 待办=黄 / 特定人物=紫 / 购物发票=绿） */
+.oga-badge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+.oga-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  background-color: rgba(254, 243, 199, 0.94);
+  color: #92400e;
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  cursor: help;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.oga-badge-group .oga-badge {
+  margin-left: 0;
+}
+
+/* 红色：紧急重要 */
+.oga-badge.oga-badge-urgent,
+.oga-badge.oga-badge-high {
+  border-color: rgba(220, 38, 38, 0.36);
+  background-color: rgba(254, 226, 226, 0.96);
+  color: #b91c1c;
+}
+
+.oga-badge.oga-badge-urgent:hover,
+.oga-badge.oga-badge-high:hover {
+  border-color: rgba(220, 38, 38, 0.68);
+  background-color: #fecaca;
+}
+
+/* 黄色：待办 */
+.oga-badge.oga-badge-todo {
+  border-color: rgba(217, 119, 6, 0.38);
+  background-color: rgba(254, 243, 199, 0.96);
+  color: #92400e;
+}
+
+.oga-badge.oga-badge-todo:hover {
+  border-color: rgba(217, 119, 6, 0.72);
+  background-color: #fde68a;
+}
+
+/* 紫色：特定人物 */
+.oga-badge.oga-badge-vip {
+  border-color: rgba(147, 51, 234, 0.36);
+  background-color: rgba(243, 232, 255, 0.96);
+  color: #6b21a8;
+}
+
+.oga-badge.oga-badge-vip:hover {
+  border-color: rgba(147, 51, 234, 0.68);
+  background-color: #e9d5ff;
+}
+
+/* 绿色：购物发票 */
+.oga-badge.oga-badge-invoice {
+  border-color: rgba(22, 163, 74, 0.35);
+  background-color: rgba(220, 252, 231, 0.96);
+  color: #166534;
+}
+
+.oga-badge.oga-badge-invoice:hover {
+  border-color: rgba(22, 163, 74, 0.66);
+  background-color: #bbf7d0;
+}
+
+.oga-badge-icon {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* 2. 挂载在 body 上的悬浮 Tooltip（规避列表容器 overflow:hidden 裁剪） */
+.oga-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(24, 24, 27, 0.95);
+  color: #f4f4f5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.oga-tooltip strong {
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.oga-tooltip[data-oga-tip-type="urgent"] strong {
+  color: #fca5a5;
+}
+
+.oga-tooltip[data-oga-tip-type="todo"] strong {
+  color: #fcd34d;
+}
+
+.oga-tooltip[data-oga-tip-type="vip"] strong {
+  color: #d8b4fe;
+}
+
+.oga-tooltip[data-oga-tip-type="invoice"] strong {
+  color: #86efac;
+}
+
+/* 3. 阅读区低调按需生成按钮 */
+.oga-reading-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  margin: 0 6px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 120, 212, 0.28);
+  background: rgba(0, 120, 212, 0.06);
+  color: #0078d4;
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.oga-reading-btn:hover {
+  background: rgba(0, 120, 212, 0.14);
+  border-color: rgba(0, 120, 212, 0.55);
+}
+
+.oga-reading-btn:active {
+  transform: translateY(0.5px);
+}
+
+.oga-reading-btn-icon {
+  font-size: 12px;
+}
+
+/* 4. 快捷键唤起浮动指令面板 */
+.oga-prompt-bar,
+.oga-command-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 72px;
+  z-index: 2147483646;
+  width: 400px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  animation: oga-toast-in 0.14s ease-out;
+}
+
+.oga-prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.oga-prompt-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.oga-prompt-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0078d4;
+}
+
+.oga-shortcut-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 120, 212, 0.28);
+  background: rgba(0, 120, 212, 0.08);
+  color: #0078d4;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.oga-command-target {
+  padding: 5px 8px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #f0f6fc;
+  color: #0f4c81;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.oga-recipient-line {
+  padding: 3px 8px;
+  margin-bottom: 8px;
+  border-radius: 5px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: #334155;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.oga-lang-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+}
+
+.oga-lang-pill {
+  padding: 2px 6px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #4b5563;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.3;
+}
+
+.oga-lang-pill:hover {
+  color: #111827;
+}
+
+.oga-lang-pill.active {
+  background: #ffffff;
+  color: #0078d4;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.oga-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.oga-quick-btn {
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.oga-quick-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.oga-quick-btn-primary {
+  border-color: rgba(0, 120, 212, 0.36);
+  background: rgba(0, 120, 212, 0.08);
+  color: #0078d4;
+}
+
+.oga-quick-btn-primary:hover {
+  background: rgba(0, 120, 212, 0.16);
+  border-color: rgba(0, 120, 212, 0.6);
+}
+
+.oga-prompt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.oga-prompt-hotkey-hint {
+  font-size: 10.5px;
+  color: #6b7280;
+  line-height: 1.3;
+}
+
+.oga-prompt-footer .oga-prompt-actions {
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.oga-prompt-close {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.oga-prompt-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #111827;
+}
+
+.oga-prompt-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #111827;
+  background: #f9fafb;
+  resize: vertical;
+  outline: none;
+}
+
+.oga-prompt-input:focus {
+  border-color: #0078d4;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.16);
+}
+
+.oga-prompt-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.oga-btn-primary,
+.oga-btn-secondary {
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.oga-btn-primary {
+  border: 1px solid #0078d4;
+  background: #0078d4;
+  color: #ffffff;
+}
+
+.oga-btn-primary:hover {
+  background: #106ebe;
+}
+
+.oga-btn-secondary {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.oga-btn-secondary:hover {
+  background: #f3f4f6;
+}
+
+.oga-btn-secondary.oga-btn-focus {
+  border-color: #0078d4;
+  color: #0078d4;
+}
+
+/* 5. 右下角轻量 Toast */
+.oga-toast-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.oga-toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 360px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(24, 24, 27, 0.94);
+  color: #f9fafb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  cursor: pointer;
+  animation: oga-toast-in 0.18s ease-out;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.oga-toast-leaving {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.oga-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.oga-toast-success .oga-toast-icon {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.oga-toast-error .oga-toast-icon {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.oga-toast-info .oga-toast-icon {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.oga-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #60a5fa;
+  border-radius: 50%;
+  animation: oga-spin 0.75s linear infinite;
+}
+
+@keyframes oga-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes oga-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 6. 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .oga-badge,
+  .oga-badge.oga-badge-todo {
+    background-color: rgba(120, 53, 15, 0.5);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+
+  .oga-badge.oga-badge-urgent,
+  .oga-badge.oga-badge-high {
+    background-color: rgba(127, 29, 29, 0.56);
+    border-color: rgba(248, 113, 113, 0.5);
+    color: #fecaca;
+  }
+
+  .oga-badge.oga-badge-vip {
+    background-color: rgba(88, 28, 135, 0.52);
+    border-color: rgba(192, 132, 252, 0.48);
+    color: #e9d5ff;
+  }
+
+  .oga-badge.oga-badge-invoice {
+    background-color: rgba(20, 83, 45, 0.52);
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #bbf7d0;
+  }
+
+  .oga-reading-btn {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: rgba(96, 165, 250, 0.35);
+    color: #93c5fd;
+  }
+
+  .oga-prompt-bar,
+  .oga-command-panel {
+    background: #1f2937;
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #f3f4f6;
+  }
+
+  .oga-prompt-title {
+    color: #60a5fa;
+  }
+
+  .oga-shortcut-pill {
+    border-color: rgba(96, 165, 250, 0.4);
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+  }
+
+  .oga-command-target {
+    background: rgba(30, 58, 138, 0.35);
+    color: #bfdbfe;
+  }
+
+  .oga-recipient-line {
+    background: rgba(17, 24, 39, 0.7);
+    border-color: #374151;
+    color: #cbd5e1;
+  }
+
+  .oga-lang-bar {
+    background: #111827;
+    border-color: #374151;
+  }
+
+  .oga-lang-pill {
+    color: #9ca3af;
+  }
+
+  .oga-lang-pill:hover {
+    color: #f3f4f6;
+  }
+
+  .oga-lang-pill.active {
+    background: #374151;
+    color: #93c5fd;
+  }
+
+  .oga-quick-btn {
+    background: #111827;
+    border-color: #374151;
+    color: #e5e7eb;
+  }
+
+  .oga-quick-btn-primary {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #93c5fd;
+  }
+
+  .oga-prompt-hotkey-hint {
+    color: #9ca3af;
+  }
+
+  .oga-prompt-input {
+    background: #111827;
+    border-color: #374151;
+    color: #f9fafb;
+  }
+
+  .oga-btn-secondary {
+    background: #374151;
+    border-color: #4b5563;
+    color: #e5e7eb;
+  }
+}

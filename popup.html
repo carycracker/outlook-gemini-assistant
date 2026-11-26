@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outlook Gemini 邮件助手设置</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #e1e6ec;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0078d4;
+      --accent-hover: #106ebe;
+      --accent-soft: rgba(0, 120, 212, 0.08);
+      --success: #1a7f37;
+      --danger: #cf222e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      width: 390px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #0078d4 0%, #5b5fc7 100%);
+      color: #ffffff;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .header-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px;
+    }
+
+    .header-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      opacity: 0.88;
+    }
+
+    .quick-scan-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 9px 6px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .main {
+      padding: 12px 14px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-group input {
+      flex: 1;
+    }
+
+    .icon-btn {
+      padding: 0 9px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #f6f8fa;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: #eaeef2;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .test-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover {
+      background: rgba(0, 120, 212, 0.15);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .status-text {
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .status-text.ok {
+      color: var(--success);
+    }
+
+    .status-text.err {
+      color: var(--danger);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 7px;
+      background: #eef2f6;
+      border: 1px solid var(--border);
+    }
+
+    .subtab-btn {
+      padding: 6px 8px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .subtab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .subtab-panel.active {
+      display: flex;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .cat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fafbfc;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-dot-urgent { background: #dc2626; }
+    .cat-dot-todo { background: #d97706; }
+    .cat-dot-vip { background: #9333ea; }
+    .cat-dot-invoice { background: #16a34a; }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      padding: 7px 11px;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-primary {
+      padding: 7px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <img class="header-logo" src="icons/icon48.png" alt="" />
+      <div>
+        <div class="header-title">Outlook Gemini 邮件助手</div>
+        <div class="header-sub">智能重要度筛查 · 按需回复 · 排版注入</div>
+      </div>
+    </div>
+    <label class="quick-scan-pill" title="快速开关邮件列表自动扫描">
+      <input type="checkbox" id="quickScanToggle" />
+      <span>列表扫描</span>
+    </label>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="api">模型与 API</button>
+    <button type="button" class="tab-btn" data-tab="scan">列表扫描</button>
+    <button type="button" class="tab-btn" data-tab="reply">回复与排版</button>
+  </nav>
+
+  <main class="main">
+    <!-- 面板 1：模型与 API -->
+    <section class="tab-panel active" data-panel="api">
+      <div class="card">
+        <div class="field">
+          <label class="label" for="providerSelect">模型接口类型</label>
+          <select id="providerSelect">
+            <option value="gemini">Google Gemini API（官方格式）</option>
+            <option value="deepseek">DeepSeek 官方 API</option>
+            <option value="openai">OpenAI 兼容格式 API（含中转/本地服务）</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="apiKeyInput">API Key</label>
+          <div class="input-group">
+            <input type="password" id="apiKeyInput" placeholder="输入对应厂商的 API Key" autocomplete="off" />
+            <button type="button" class="icon-btn" id="toggleKeyBtn">显示</button>
+          </div>
+          <span class="hint" id="apiKeyHint">每个接口厂商的密钥和地址都会分别独立保存。</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="baseUrlInput">API Base URL</label>
+          <input type="url" id="baseUrlInput" placeholder="https://generativelanguage.googleapis.com" />
+        </div>
+
+        <div class="field">
+          <label class="label" for="modelSelect">选择模型</label>
+          <select id="modelSelect"></select>
+        </div>
+
+        <div class="field hidden" id="customModelWrap">
+          <label class="label" for="customModelInput">自定义模型 ID</label>
+          <input type="text" id="customModelInput" placeholder="例如：gemini-4-neon 或 qwen-max" />
+        </div>
+
+        <div class="test-row">
+          <button type="button" class="btn-outline" id="testConnBtn">测试连接</button>
+          <span class="status-text" id="testStatusText">支持保存前即时验证 API 连通性</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 面板 2：列表扫描 -->
+    <section class="tab-panel" data-panel="scan">
+      <div class="card">
+        <div class="switch-row">
+          <div>
+            <div class="label">开启邮件列表自动扫描</div>
+            <div class="hint">0ms 秒标重点人物/发票，并发识别紧急与待办</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoScanInput" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="label">自动预扫下方未显示邮件</div>
+            <div class="hint">进入列表后静默采集下方 60 封，滚动即现标签</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="preloadBelowFoldInput" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="label">仅扫描未读邮件</div>
+            <div class="hint">跳过已读邮件，进一步减少 Token 消耗</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="scanUnreadOnlyInput" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label class="label" for="scanFastModeSelect">列表扫描速度策略</label>
+          <select id="scanFastModeSelect">
+            <option value="auto">自动极速轻量模型（推荐，快 3~5 倍）</option>
+            <option value="same">始终使用当前配置的主模型</option>
+          </select>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-outline" id="preloadNowBtn">立即预扫下方列表</button>
+          <button type="button" class="icon-btn" id="clearScanCacheBtn" style="padding:6px 9px;">清空缓存重扫</button>
+          <span class="status-text" id="scanActionStatus"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <span class="label">彩色标签分类开关（支持多标签重叠）</span>
+          <div class="cat-grid">
+            <label class="cat-item">
+              <input type="checkbox" id="catUrgentInput" />
+              <span class="cat-dot cat-dot-urgent"></span>
+              <span>⚡ 紧急重要（红）</span>
+            </label>
+            <label class="cat-item">
+              <input type="checkbox" id="catTodoInput" />
+              <span class="cat-dot cat-dot-todo"></span>
+              <span>📌 待办事项（黄）</span>
+            </label>
+            <label class="cat-item">
+              <input type="checkbox" id="catVipInput" />
+              <span class="cat-dot cat-dot-vip"></span>
+              <span>★ 特定人物（紫）</span>
+            </label>
+            <label class="cat-item">
+              <input type="checkbox" id="catInvoiceInput" />
+              <span class="cat-dot cat-dot-invoice"></span>
+              <span>🧾 购物发票（绿）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="vipContactsInput">特定重点人物名单（🟣 紫色高亮，0ms 瞬时标出）</label>
+          <textarea id="vipContactsInput" rows="2" placeholder="逗号或换行分隔姓名/邮箱，如：王芳, alice.wang@example.edu.cn, 李主任"></textarea>
+          <span class="hint">发件人或主题/摘要中提及这些人名时立即标紫；若同时紧急则叠加红标。</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="invoiceKeywordsInput">购物/发票秒标关键词（🟢 绿色高亮）</label>
+          <textarea id="invoiceKeywordsInput" rows="2" placeholder="电子发票, 增值税发票, 订单确认, 已发货, Invoice, Receipt"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="criteriaInput">AI 补充分类偏好</label>
+          <textarea id="criteriaInput" rows="3" placeholder="描述各类邮件的判定细节..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 面板 3：回复与排版（区分中英文模板与往来对象） -->
+    <section class="tab-panel" data-panel="reply">
+      <div class="card">
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="replyLangModeSelect">默认回复语言</label>
+            <select id="replyLangModeSelect">
+              <option value="auto">自动随最新来信语种</option>
+              <option value="zh">默认使用中文模板</option>
+              <option value="en">默认使用英文模板</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="shortcutSelect">呼出快捷面板键位</label>
+            <select id="shortcutSelect">
+              <option value="Alt+G">Alt+G（推荐）</option>
+              <option value="Alt+Q">Alt+Q</option>
+              <option value="Ctrl+Shift+G">Ctrl+Shift+G</option>
+              <option value="Ctrl+Shift+K">Ctrl+Shift+K</option>
+              <option value="Alt+Shift+G">Alt+Shift+G</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="selfIdentityInput">我的姓名或邮箱（辅助区分“我”与对方）</label>
+          <input type="text" id="selfIdentityInput" placeholder="留空则自动识别，如：张三 / zhangsan@example.edu.cn" />
+          <span class="hint">用于在多次往返邮件中精准识别您自己发出的历史邮件，防止称呼错对象。</span>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="label">检测到自带签名档时避免重复落款</div>
+            <div class="hint">编辑器底部已有签名块时，结尾仅保留“祝好！”或“Best regards,”</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="avoidDupSigInput" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="subtabs" role="tablist" aria-label="中英文模板切换">
+          <button type="button" class="subtab-btn active" data-langtab="zh">中文回复模板与格式</button>
+          <button type="button" class="subtab-btn" data-langtab="en">English Template &amp; Format</button>
+        </div>
+
+        <!-- 中文配置子面板 -->
+        <div class="subtab-panel active" data-langpanel="zh">
+          <div class="field">
+            <label class="label" for="zhToneInput">中文语气与风格</label>
+            <input type="text" id="zhToneInput" placeholder="如：专业得体、简洁清晰、重点突出" />
+          </div>
+          <div class="field">
+            <label class="label" for="zhSalutationInput">中文称呼规范</label>
+            <textarea id="zhSalutationInput" rows="2" placeholder="如：X老师您好： / 尊敬的X教授：（全角冒号结尾并空一行）"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="zhBodyTemplateInput">中文正文结构模板</label>
+            <textarea id="zhBodyTemplateInput" rows="2" placeholder="如：先回应最新来信核心事项，再分段说明具体安排..."></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="zhSignatureInput">中文结尾致意与落款（无签名档时使用）</label>
+            <textarea id="zhSignatureInput" rows="2" placeholder="祝好！&#10;[您的姓名]"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="zhFontFamilySelect">中文字体规范</label>
+            <select id="zhFontFamilySelect">
+              <option value='Aptos, "Microsoft YaHei", "Segoe UI", Calibri, Arial, sans-serif'>Aptos + 微软雅黑 + Segoe UI（推荐）</option>
+              <option value='"Microsoft YaHei", "Segoe UI", Calibri, Arial, sans-serif'>微软雅黑 + Segoe UI</option>
+              <option value='DengXian, "Segoe UI", Arial, sans-serif'>等线 + Segoe UI</option>
+              <option value='"PingFang SC", "Helvetica Neue", Arial, sans-serif'>苹方 + Helvetica</option>
+              <option value="inherit">自动继承 Outlook 编辑器字体</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="zhFontSizeSelect">中文字号</label>
+              <select id="zhFontSizeSelect">
+                <option value="10.5pt">10.5pt</option>
+                <option value="11pt">11pt（推荐）</option>
+                <option value="12pt">12pt</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="zhLineHeightSelect">中文行高</label>
+              <select id="zhLineHeightSelect">
+                <option value="1.5">1.5</option>
+                <option value="1.6">1.6（推荐）</option>
+                <option value="1.75">1.75</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 英文配置子面板 -->
+        <div class="subtab-panel" data-langpanel="en">
+          <div class="field">
+            <label class="label" for="enToneInput">English Tone &amp; Style</label>
+            <input type="text" id="enToneInput" placeholder="e.g., Polite, concise, idiomatic academic English" />
+          </div>
+          <div class="field">
+            <label class="label" for="enSalutationInput">English Salutation Rule</label>
+            <textarea id="enSalutationInput" rows="2" placeholder='e.g., Dear Prof. [Last Name], or Hi [First Name], followed by a blank line'></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="enBodyTemplateInput">English Body Template</label>
+            <textarea id="enBodyTemplateInput" rows="2" placeholder="Acknowledge the latest email, address key points clearly, and state next steps..."></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="enSignatureInput">English Sign-off / Closing</label>
+            <textarea id="enSignatureInput" rows="2" placeholder="Best regards,&#10;[Your Name]"></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="enFontFamilySelect">English Font Stack</label>
+            <select id="enFontFamilySelect">
+              <option value='Aptos, Calibri, "Segoe UI", Arial, sans-serif'>Aptos + Calibri + Segoe UI（推荐）</option>
+              <option value='Calibri, "Segoe UI", Arial, sans-serif'>Calibri + Segoe UI</option>
+              <option value='Arial, "Helvetica Neue", Helvetica, sans-serif'>Arial + Helvetica</option>
+              <option value='"Times New Roman", Times, serif'>Times New Roman（学术衬线）</option>
+              <option value="inherit">自动继承 Outlook 编辑器字体</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="enFontSizeSelect">English Size</label>
+              <select id="enFontSizeSelect">
+                <option value="10.5pt">10.5pt</option>
+                <option value="11pt">11pt（推荐）</option>
+                <option value="12pt">12pt</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="enLineHeightSelect">English Line Height</label>
+              <select id="enLineHeightSelect">
+                <option value="1.4">1.4</option>
+                <option value="1.5">1.5（推荐）</option>
+                <option value="1.6">1.6</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="status-text" id="saveStatusText">按 Alt+G 呼出助手面板，内容直插光标处</span>
+    <div class="footer-actions">
+      <button type="button" class="btn-secondary" id="resetBtn">恢复默认</button>
+      <button type="button" class="btn-primary" id="saveBtn">保存配置</button>
+    </div>
+  </footer>
+
+  <script src="thread-parser.js"></script>
+  <script src="llm-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
